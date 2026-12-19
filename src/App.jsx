@@ -26,6 +26,18 @@ export default function App() {
     if (state) save(state);
   }, [state]);
 
+  // Light, dark, or follow the phone's setting.
+  const theme = state?.profile?.theme || 'system';
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'system') delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+      const dark = theme === 'dark' || (theme === 'system' && m.media.includes('dark'));
+      m.content = dark ? '#000000' : '#ffffff';
+    });
+  }, [theme]);
+
   const showToast = (text) => {
     clearTimeout(toastTimer.current);
     setToast(text);
@@ -74,7 +86,7 @@ export default function App() {
               {
                 id: uid(),
                 from: 'system',
-                text: `You want to join “${activity.title}”. Say hi to ${activity.host}! Real names and locations stay hidden unless you choose to share them.`,
+                text: `You liked “${activity.title}”. Say hi!`,
                 ts: Date.now(),
               },
             ],

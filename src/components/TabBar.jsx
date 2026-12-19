@@ -1,8 +1,10 @@
+import Icon from './Icon.jsx';
+
 const TABS = [
-  { id: 'discover', label: 'Discover', icon: '🔥' },
-  { id: 'post', label: 'Post', icon: '➕' },
-  { id: 'chats', label: 'Chats', icon: '💬' },
-  { id: 'profile', label: 'You', icon: '🙂' },
+  { id: 'discover', label: 'Discover', icon: 'discover' },
+  { id: 'post', label: 'Post', icon: 'plus' },
+  { id: 'chats', label: 'Chats', icon: 'chat' },
+  { id: 'profile', label: 'You', icon: 'user' },
 ];
 
 export default function TabBar({ tab, onTab, unread }) {
@@ -15,8 +17,8 @@ export default function TabBar({ tab, onTab, unread }) {
           onClick={() => onTab(t.id)}
           aria-current={tab === t.id ? 'page' : undefined}
         >
-          <span className="tab-icon" aria-hidden>
-            {t.icon}
+          <span className="tab-icon">
+            <Icon name={t.icon} size={24} strokeWidth={tab === t.id ? 2.3 : 1.8} />
             {t.id === 'chats' && unread > 0 && <span className="badge">{unread}</span>}
           </span>
           {t.label}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import SwipeCard from './SwipeCard.jsx';
 import DistanceSlider from './DistanceSlider.jsx';
+import Icon from './Icon.jsx';
 
 export default function Discover({ deck, maxKm, onSwipe, onMaxKm }) {
   const [leaving, setLeaving] = useState(null); // { id, dir }
@@ -34,14 +35,20 @@ export default function Discover({ deck, maxKm, onSwipe, onMaxKm }) {
   return (
     <div className="discover">
       <header className="topbar">
-        <h1 className="brand">JoinMe</h1>
-        <button className="pill" onClick={() => setShowFilter((v) => !v)} aria-expanded={showFilter}>
-          📍 Within {maxKm} km
+        <h1 className="wordmark">JoinMe</h1>
+        <button
+          className={`chip-btn ${showFilter ? 'on' : ''}`}
+          onClick={() => setShowFilter((v) => !v)}
+          aria-expanded={showFilter}
+          aria-label={`Distance: within ${maxKm} km`}
+        >
+          <Icon name="sliders" size={18} />
+          {maxKm} km
         </button>
       </header>
 
       {showFilter && (
-        <div className="panel filter">
+        <div className="group filter">
           <DistanceSlider value={maxKm} onChange={onMaxKm} />
         </div>
       )}
@@ -49,14 +56,11 @@ export default function Discover({ deck, maxKm, onSwipe, onMaxKm }) {
       <div className="deck">
         {visible.length === 0 ? (
           <div className="empty">
-            <span className="empty-emoji" aria-hidden>
-              🧭
-            </span>
-            <h2>No more activities within {maxKm} km</h2>
-            <p className="muted">Try a larger distance, or post your own activity and let others find you.</p>
+            <h2>Nothing else within {maxKm} km</h2>
+            <p className="muted">Widen your distance, or post something yourself and let people find you.</p>
             {maxKm < 100 && (
-              <button className="primary" onClick={() => onMaxKm(Math.min(100, maxKm * 2))}>
-                Search up to {Math.min(100, maxKm * 2)} km
+              <button className="btn primary" onClick={() => onMaxKm(Math.min(100, maxKm * 2))}>
+                Search within {Math.min(100, maxKm * 2)} km
               </button>
             )}
           </div>
@@ -78,10 +82,10 @@ export default function Discover({ deck, maxKm, onSwipe, onMaxKm }) {
       {visible.length > 0 && (
         <div className="swipe-buttons">
           <button className="round pass" onClick={() => decide('left')} aria-label="Pass">
-            ✕
+            <Icon name="x" size={28} strokeWidth={2.4} />
           </button>
           <button className="round join" onClick={() => decide('right')} aria-label="Join and message the host">
-            ♥
+            <Icon name="heart" size={30} filled />
           </button>
         </div>
       )}

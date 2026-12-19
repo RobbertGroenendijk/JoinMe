@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { randomAlias, aliasColor, initials } from '../lib/alias.js';
 import { getCurrentLocation } from '../lib/geo.js';
 import DistanceSlider from './DistanceSlider.jsx';
+import Icon from './Icon.jsx';
 
 // Used only when the person declines location. Distances to sample activities still work
 // because those are placed relative to wherever the user is.
@@ -14,61 +15,61 @@ export default function Onboarding({ onDone }) {
   const [error, setError] = useState('');
 
   const start = async (useGps) => {
-    if (!useGps) return onDone({ alias, maxKm, location: FALLBACK, locationSource: 'approx' });
+    if (!useGps) return onDone({ alias, maxKm, location: FALLBACK, locationSource: 'approx', theme: 'system' });
     setStatus('locating');
     setError('');
     try {
       const location = await getCurrentLocation();
-      onDone({ alias, maxKm, location, locationSource: 'gps' });
+      onDone({ alias, maxKm, location, locationSource: 'gps', theme: 'system' });
     } catch {
       setStatus('idle');
-      setError("Couldn't get your location. You can allow it in your browser, or continue without it.");
+      setError("Location wasn't shared. Allow it in your browser settings, or continue without it.");
     }
   };
 
   return (
     <div className="shell onboarding">
       <div className="hero">
-        <div className="logo" aria-hidden>
-          <span>J</span>
-        </div>
-        <h1>JoinMe</h1>
-        <p className="lead">Swipe through activities near you. Like one and chat with the person who posted it.</p>
+        <span className="mark" aria-hidden>
+          J
+        </span>
+        <h1>Find something to do with someone nearby.</h1>
+        <p className="lead muted">
+          Swipe through plans people near you have posted. Like one, and you can message the person who posted it.
+        </p>
       </div>
 
-      <section className="panel">
-        <h2>Your anonymous name</h2>
-        <p className="muted">Others only ever see this name, never your real one.</p>
-        <div className="alias-row">
-          <span className="avatar lg" style={{ background: aliasColor(alias) }}>
+      <div className="group">
+        <div className="row-item">
+          <span className="avatar" style={{ background: aliasColor(alias) }}>
             {initials(alias)}
           </span>
-          <strong className="alias">{alias}</strong>
-          <button className="ghost" onClick={() => setAlias(randomAlias())}>
-            Shuffle
+          <div className="grow">
+            <span className="muted small">Your name in JoinMe</span>
+            <strong>{alias}</strong>
+          </div>
+          <button className="icon-btn" onClick={() => setAlias(randomAlias())} aria-label="Pick another name">
+            <Icon name="shuffle" size={20} />
           </button>
         </div>
-      </section>
+        <div className="row-item">
+          <DistanceSlider value={maxKm} onChange={setMaxKm} />
+        </div>
+      </div>
 
-      <section className="panel">
-        <DistanceSlider value={maxKm} onChange={setMaxKm} />
-      </section>
-
-      <section className="panel privacy">
-        <span aria-hidden>🔒</span>
-        <p>
-          Your location stays on your device and is only used to work out distances. Others see “About 3 km away”,
-          never where you are.
-        </p>
-      </section>
+      <p className="note muted small">
+        <Icon name="lock" size={16} />
+        Nobody sees your real name or where you are. Your location stays on this phone and is only used to show
+        distances like “About 3 km away”.
+      </p>
 
       {error && <p className="error">{error}</p>}
 
       <div className="actions">
-        <button className="primary" onClick={() => start(true)} disabled={status === 'locating'}>
+        <button className="btn primary" onClick={() => start(true)} disabled={status === 'locating'}>
           {status === 'locating' ? 'Finding you…' : 'Use my location'}
         </button>
-        <button className="link" onClick={() => start(false)}>
+        <button className="btn plain" onClick={() => start(false)}>
           Continue without location
         </button>
       </div>

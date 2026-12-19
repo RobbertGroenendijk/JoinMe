@@ -1,12 +1,13 @@
+// `color` fills the top of the swipe card; `ink` is the text colour that reads well on it.
 export const CATEGORIES = {
-  sports: { label: 'Sports', emoji: '🏃', from: '#ff7a59', to: '#ff3d6e' },
-  outdoors: { label: 'Outdoors', emoji: '🌲', from: '#34c38f', to: '#118a7e' },
-  food: { label: 'Food & drinks', emoji: '🍜', from: '#ffb547', to: '#ff7b2e' },
-  culture: { label: 'Culture', emoji: '🎨', from: '#a479ff', to: '#6c4cf5' },
-  games: { label: 'Games', emoji: '🎲', from: '#4fa3ff', to: '#3466f5' },
-  music: { label: 'Music', emoji: '🎸', from: '#ff6fb5', to: '#c63fd6' },
-  learning: { label: 'Learning', emoji: '📚', from: '#2ec5d3', to: '#2f7fd6' },
-  other: { label: 'Other', emoji: '✨', from: '#8f9bb3', to: '#59647d' },
+  sports: { label: 'Sports', emoji: '🏃', color: '#FF5A3C', ink: '#FFFFFF' },
+  outdoors: { label: 'Outdoors', emoji: '🌲', color: '#178F5F', ink: '#FFFFFF' },
+  food: { label: 'Food & drinks', emoji: '🍜', color: '#FFB224', ink: '#1A1206' },
+  culture: { label: 'Culture', emoji: '🎨', color: '#7457FF', ink: '#FFFFFF' },
+  games: { label: 'Games', emoji: '🎲', color: '#2E7BFF', ink: '#FFFFFF' },
+  music: { label: 'Music', emoji: '🎸', color: '#E5409B', ink: '#FFFFFF' },
+  learning: { label: 'Learning', emoji: '📚', color: '#7ED9E6', ink: '#06272C' },
+  other: { label: 'Other', emoji: '✨', color: '#C9CCD3', ink: '#15161A' },
 };
 
 export const categoryOf = (key) => CATEGORIES[key] || CATEGORIES.other;

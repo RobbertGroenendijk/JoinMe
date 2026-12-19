@@ -14,6 +14,10 @@ export default function DistanceSlider({ value, onChange }) {
         onChange={(e) => onChange(Number(e.target.value))}
         style={{ '--fill': `${value}%` }}
       />
+      <span className="distance-scale" aria-hidden>
+        <span>1 km</span>
+        <span>100 km</span>
+      </span>
     </label>
   );
 }

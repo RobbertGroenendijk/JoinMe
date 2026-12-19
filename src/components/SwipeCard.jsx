@@ -3,6 +3,7 @@ import { categoryOf } from '../data/categories.js';
 import { formatDistance } from '../lib/geo.js';
 import { formatWhen } from '../lib/format.js';
 import { aliasColor, initials } from '../lib/alias.js';
+import Icon from './Icon.jsx';
 
 const THRESHOLD = 110;
 
@@ -39,14 +40,15 @@ export default function SwipeCard({ activity, depth, leaving, onDecide }) {
   let transform;
   if (leaving) {
     const dir = leaving === 'right' ? 1 : -1;
-    transform = `translate(${dir * 640}px, ${drag.y - 40}px) rotate(${dir * 28}deg)`;
+    transform = `translate(${dir * 640}px, ${drag.y - 40}px) rotate(${dir * 24}deg)`;
   } else if (isTop) {
-    transform = `translate(${drag.x}px, ${drag.y}px) rotate(${drag.x / 16}deg)`;
+    transform = `translate(${drag.x}px, ${drag.y}px) rotate(${drag.x / 18}deg)`;
   } else {
-    transform = `translateY(${depth * 12}px) scale(${1 - depth * 0.045})`;
+    transform = `translateY(${depth * 10}px) scale(${1 - depth * 0.04})`;
   }
 
   const lean = leaving ? (leaving === 'right' ? 1 : -1) : drag.x / THRESHOLD;
+  const clamp = (v) => Math.max(0, Math.min(1, v));
 
   return (
     <article
@@ -58,33 +60,40 @@ export default function SwipeCard({ activity, depth, leaving, onDecide }) {
       onPointerCancel={onPointerUp}
       aria-hidden={!isTop}
     >
-      <div className="card-art" style={{ background: `linear-gradient(135deg, ${cat.from}, ${cat.to})` }}>
+      <div className="card-hero" style={{ '--cat': cat.color, '--cat-ink': cat.ink }}>
+        <span className="card-cat">{cat.label}</span>
         <span className="card-emoji" aria-hidden>
           {cat.emoji}
         </span>
-        <span className="chip light">{cat.label}</span>
-        <span className="stamp join" style={{ opacity: Math.max(0, Math.min(1, lean)) }}>
-          JOIN
+        <h2 className="card-title">{activity.title}</h2>
+        <span className="verdict join" style={{ opacity: clamp(lean) }}>
+          <Icon name="heart" size={18} filled /> Join
         </span>
-        <span className="stamp pass" style={{ opacity: Math.max(0, Math.min(1, -lean)) }}>
-          PASS
+        <span className="verdict pass" style={{ opacity: clamp(-lean) }}>
+          <Icon name="x" size={18} strokeWidth={2.6} /> Pass
         </span>
       </div>
       <div className="card-body">
-        <h2>{activity.title}</h2>
         <ul className="facts">
-          <li>📅 {formatWhen(activity.when)}</li>
-          <li>📍 {formatDistance(activity.distance)}</li>
-          <li>👥 {activity.spots === 1 ? 'Looking for 1 person' : `Up to ${activity.spots} people`}</li>
+          <li>
+            <Icon name="calendar" size={18} />
+            {formatWhen(activity.when)}
+          </li>
+          <li>
+            <Icon name="pin" size={18} />
+            {formatDistance(activity.distance)}
+          </li>
+          <li>
+            <Icon name="people" size={18} />
+            {activity.spots === 1 ? 'Looking for 1 person' : `Up to ${activity.spots} people`}
+          </li>
         </ul>
         <p className="desc">{activity.description}</p>
         <div className="host">
-          <span className="avatar" style={{ background: aliasColor(activity.host) }}>
+          <span className="avatar sm" style={{ background: aliasColor(activity.host) }}>
             {initials(activity.host)}
           </span>
-          <span>
-            Posted by <strong>{activity.host}</strong>
-          </span>
+          <span>{activity.host}</span>
         </div>
       </div>
     </article>
