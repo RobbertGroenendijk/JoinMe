@@ -3,7 +3,7 @@ import SwipeCard from './SwipeCard.jsx';
 import DistanceSlider from './DistanceSlider.jsx';
 import Icon from './Icon.jsx';
 
-export default function Discover({ deck, maxKm, onSwipe, onMaxKm }) {
+export default function Discover({ deck, maxKm, devMode, onRestart, onSwipe, onMaxKm }) {
   const [leaving, setLeaving] = useState(null); // { id, dir }
   const [showFilter, setShowFilter] = useState(false);
   const busy = useRef(false);
@@ -35,7 +35,14 @@ export default function Discover({ deck, maxKm, onSwipe, onMaxKm }) {
   return (
     <div className="discover">
       <header className="topbar">
-        <h1 className="wordmark">JoinMe</h1>
+        <div className="brand-row">
+          <h1 className="wordmark">JoinMe</h1>
+          {devMode && (
+            <span className="dev-tag" title="Developer mode is on">
+              Dev <span className="dev-count">{deck.length} left</span>
+            </span>
+          )}
+        </div>
         <button
           className={`chip-btn ${showFilter ? 'on' : ''}`}
           onClick={() => setShowFilter((v) => !v)}
@@ -58,7 +65,12 @@ export default function Discover({ deck, maxKm, onSwipe, onMaxKm }) {
           <div className="empty">
             <h2>Nothing else within {maxKm} km</h2>
             <p className="muted">Widen your distance, or post something yourself and let people find you.</p>
-            {maxKm < 100 && (
+            {devMode && (
+              <button className="btn primary" onClick={onRestart}>
+                Start the deck over
+              </button>
+            )}
+            {!devMode && maxKm < 100 && (
               <button className="btn primary" onClick={() => onMaxKm(Math.min(100, maxKm * 2))}>
                 Search within {Math.min(100, maxKm * 2)} km
               </button>

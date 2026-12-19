@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { load, save, clear, uid } from './lib/storage.js';
 import { distanceKm, offsetPoint } from './lib/geo.js';
-import { createSeedActivities } from './data/seed.js';
+import { createSeedActivities, createRandomActivities } from './data/seed.js';
+import { randomAlias } from './lib/alias.js';
 import Onboarding from './components/Onboarding.jsx';
 import Discover from './components/Discover.jsx';
 import PostActivity from './components/PostActivity.jsx';
@@ -65,17 +66,27 @@ export default function App() {
   }
 
   const { profile, swiped, chats } = state;
+  const devMode = !!profile.devMode;
   const update = (fn) => setState((s) => ({ ...s, ...fn(s) }));
 
-  const deck = withDistance
-    .filter((a) => a.host !== ME && !swiped[a.id])
+  // Everything you could be shown with the current distance. Developer mode also keeps past activities.
+  const candidates = withDistance
+    .filter((a) => a.host !== ME)
     .filter((a) => a.distance <= profile.maxKm)
-    .filter((a) => new Date(a.when).getTime() > Date.now() - 3600000)
-    .sort((a, b) => b.createdAt - a.createdAt);
+    .filter((a) => devMode || new Date(a.when).getTime() > Date.now() - 3600000);
+  const deck = candidates.filter((a) => !swiped[a.id]).sort((a, b) => b.createdAt - a.createdAt);
+
+  const restartDeck = (message = 'Deck restarted') => {
+    update(() => ({ swiped: {} }));
+    showToast(message);
+  };
 
   const handleSwipe = (activity, dir) => {
     update((s) => {
       const next = { swiped: { ...s.swiped, [activity.id]: dir } };
+      // In developer mode the deck never runs out: after the last card it starts over.
+      const lastCard = deck.every((a) => a.id === activity.id);
+      if (devMode && lastCard) next.swiped = {};
       if (dir === 'right' && !s.chats.some((c) => c.activityId === activity.id)) {
         next.chats = [
           {
@@ -99,7 +110,29 @@ export default function App() {
       }
       return next;
     });
-    if (dir === 'right') showToast(`Chat opened with ${activity.host}`);
+    const lastCard = deck.every((a) => a.id === activity.id);
+    if (devMode && lastCard && candidates.length > 1) showToast('That was the last one. Starting over');
+    else if (dir === 'right') showToast(`Chat opened with ${activity.host}`);
+  };
+
+  const dev = {
+    stats: { activities: state.activities.length, inDeck: deck.length, inRange: candidates.length, chats: chats.length },
+    restartDeck: () => restartDeck('All activities are back in your deck'),
+    addActivities: () => {
+      update((s) => ({ activities: [...createRandomActivities(10, s.profile.maxKm, randomAlias), ...s.activities] }));
+      showToast('Added 10 activities nearby');
+    },
+    resetSamples: () => {
+      update((s) => ({
+        activities: [...s.activities.filter((a) => a.host === ME), ...createSeedActivities()],
+        swiped: {},
+      }));
+      showToast('Sample activities reset with new dates');
+    },
+    clearChats: () => {
+      update(() => ({ chats: [] }));
+      showToast('All chats cleared');
+    },
   };
 
   const sendMessage = (chatId, text) => {
@@ -173,6 +206,8 @@ export default function App() {
               <Discover
                 deck={deck}
                 maxKm={profile.maxKm}
+                devMode={devMode}
+                onRestart={() => restartDeck()}
                 onSwipe={handleSwipe}
                 onMaxKm={(maxKm) => update((s) => ({ profile: { ...s.profile, maxKm } }))}
               />
@@ -190,10 +225,8 @@ export default function App() {
               <Profile
                 profile={profile}
                 onChange={(patch) => update((s) => ({ profile: { ...s.profile, ...patch } }))}
-                onResetDeck={() => {
-                  update(() => ({ swiped: {} }));
-                  showToast('All activities are back in your deck');
-                }}
+                onResetDeck={dev.restartDeck}
+                dev={dev}
                 onReset={() => {
                   clear();
                   setState(null);

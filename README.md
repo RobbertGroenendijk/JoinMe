@@ -10,6 +10,14 @@ Tinder for activities. Instead of people, you swipe through activities that othe
 - **Chat**: swiping right opens a chat with the host, with a reminder to meet in public and share personal details only when ready.
 - **Post activities**: title, category, details, time and group size.
 
+## Developer mode
+
+Turn it on in the **You** tab. It's useful for testing:
+
+- The deck never runs out. After the last card it starts over, and a yellow "Dev" tag shows how many cards are left.
+- Past activities stay in the deck.
+- Test tools: start the deck over, add 10 random activities nearby, reset the 16 sample activities with fresh dates, and clear all chats.
+
 ## Demo mode
 
 The app is currently front-end only. Sample activities, your posts and your chats live in your browser (`localStorage`), and sample hosts reply automatically. To let real users see each other's posts and chat, connect a backend such as Firebase or Supabase.

@@ -40,3 +40,26 @@ export function createSeedActivities() {
     };
   });
 }
+
+// Extra random activities for developer mode, spread within the given distance.
+export function createRandomActivities(count, maxKm, randomName) {
+  const now = new Date();
+  return Array.from({ length: count }, (_, i) => {
+    const [title, category, description, , , , spots, , replies] = SEED[Math.floor(Math.random() * SEED.length)];
+    const when = new Date(now.getFullYear(), now.getMonth(), now.getDate() + Math.floor(Math.random() * 8), 8 + Math.floor(Math.random() * 13), 0);
+    if (when < now) when.setDate(when.getDate() + 1);
+    return {
+      id: `dev-${now.getTime().toString(36)}-${i}`,
+      title,
+      category,
+      description,
+      when: when.toISOString(),
+      spots,
+      host: randomName(),
+      relative: { km: 0.3 + Math.random() * Math.max(0.5, maxKm - 0.3), bearing: Math.random() * 360 },
+      replies,
+      demo: true,
+      createdAt: now.getTime() + i,
+    };
+  });
+}
